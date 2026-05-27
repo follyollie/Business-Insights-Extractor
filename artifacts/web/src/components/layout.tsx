@@ -56,7 +56,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 w-full bg-background px-4 sm:px-6 pb-20">
+      <main className="flex-1 w-full bg-background px-4 sm:px-6 pb-24">
         {children}
       </main>
 
