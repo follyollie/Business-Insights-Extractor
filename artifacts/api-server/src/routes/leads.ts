@@ -47,13 +47,14 @@ router.post("/leads/search", async (req, res) => {
 
     for (const candidate of toCheck) {
       try {
-        const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(candidate.place_id)}&fields=place_id,name,formatted_address,rating,user_ratings_total,website,formatted_phone_number,types&key=${MAPS_KEY(req)}`;
+        const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(candidate.place_id)}&fields=place_id,name,formatted_address,rating,user_ratings_total,website,formatted_phone_number,types,url&key=${MAPS_KEY(req)}`;
         const detail = await fetchJson(detailUrl);
         if (detail.status !== "OK") continue;
         const p = detail.result;
 
-        // Lead = has reviews >= min AND no website
-        if (!p.website && (p.user_ratings_total ?? 0) >= minReviews) {
+        // Lead = has reviews >= min AND no website (trim to catch whitespace-only values)
+        const hasWebsite = !!(p.website?.trim());
+        if (!hasWebsite && (p.user_ratings_total ?? 0) >= minReviews) {
           leads.push({
             placeId: p.place_id,
             name: p.name,

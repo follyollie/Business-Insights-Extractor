@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Stars from "@/components/stars";
 import { Link } from "wouter";
-import { Search, MapPin, Phone, AlertCircle, Target, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Search, MapPin, Phone, AlertCircle, Target, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, ExternalLink } from "lucide-react";
 
 export default function Leads() {
   const [query, setQuery] = useState("");
@@ -84,8 +84,8 @@ export default function Leads() {
           </form>
 
           <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-            <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-            <span>Filters for businesses with 20+ Google reviews and no website. Results depend on Google Places data availability.</span>
+            <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-500" />
+            <span>Filters for businesses with 20+ Google reviews and no website listed on Google. <strong>Always verify on Google Maps</strong> before outreach — API data can occasionally lag behind real-world updates.</span>
           </div>
         </CardContent>
       </Card>
@@ -204,12 +204,26 @@ export default function Leads() {
                         {lead.reviewCount ?? "—"}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <Link href={`/details/${lead.placeId}`} data-testid={`button-lead-brief-${lead.placeId}`}>
-                          <Button variant="outline" size="sm" className="gap-1.5 whitespace-nowrap">
-                            Generate Brief
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </Link>
+                        <div className="flex items-center justify-end gap-2">
+                          <a
+                            href={`https://www.google.com/maps/place/?q=place_id:${lead.placeId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Verify on Google Maps"
+                            data-testid={`button-lead-verify-${lead.placeId}`}
+                          >
+                            <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
+                              <ExternalLink className="h-3.5 w-3.5" />
+                              Verify
+                            </Button>
+                          </a>
+                          <Link href={`/details/${lead.placeId}`} data-testid={`button-lead-brief-${lead.placeId}`}>
+                            <Button variant="outline" size="sm" className="gap-1.5 whitespace-nowrap">
+                              Generate Brief
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </Button>
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   ))}
