@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchPlaces, getSearchPlacesQueryKey } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,28 @@ import Stars from "@/components/stars";
 import { Skeleton } from "@/components/ui/skeleton";
 import { appendApiKey } from "@/lib/places-url";
 
+const INDUSTRIES = [
+  "Restaurant", "Dentist", "Auto Shop", "Plumber", "Boutique",
+  "Hair Salon", "Café", "Law Firm", "Gym", "Bakery",
+  "Landscaper", "Accountant", "Florist", "Chiropractor", "Spa",
+];
+
 export default function Search() {
   const [query, setQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
+  const [industryIndex, setIndustryIndex] = useState(0);
+  const [fade, setFade] = useState(true);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setFade(false);
+      setTimeout(() => {
+        setIndustryIndex((i) => (i + 1) % INDUSTRIES.length);
+        setFade(true);
+      }, 300);
+    }, 2200);
+    return () => clearInterval(interval);
+  }, []);
 
   const { data: places, isLoading, refetch, isFetching } = useSearchPlaces(
     { query: activeQuery },
@@ -41,7 +60,14 @@ export default function Search() {
           Professional Research Tool
         </div>
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
-          Generate <span className="text-primary">Restaurant</span> Briefs
+          Generate{" "}
+          <span
+            className="text-primary inline-block transition-all duration-300"
+            style={{ opacity: fade ? 1 : 0, transform: fade ? "translateY(0)" : "translateY(-8px)" }}
+          >
+            {INDUSTRIES[industryIndex]}
+          </span>{" "}
+          Briefs
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mb-8">
           Enter a business name or Google Maps URL. We'll pull the data, analyze reviews, and generate a comprehensive website brief in seconds.

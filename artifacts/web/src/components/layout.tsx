@@ -15,7 +15,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="container flex h-14 items-center">
           <Link href="/" className="flex items-center gap-2 mr-6" data-testid="link-home">
             <Briefcase className="h-5 w-5 text-primary" />
-            <span className="font-bold hidden sm:inline-block">Restaurant Brief Generator</span>
+            <span className="font-bold hidden sm:inline-block">Website Brief Generator</span>
           </Link>
           <nav className="flex items-center space-x-6 text-sm font-medium flex-1">
             <Link href="/" className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-2" data-testid="link-nav-search">
