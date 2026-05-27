@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: places
+    description: Google Places search and details
+  - name: brief
+    description: AI website brief generation
+  - name: leads
+    description: Lead finder for businesses without websites
 paths:
   /healthz:
     get:
@@ -24,6 +30,157 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /places/search:
+    get:
+      operationId: searchPlaces
+      tags: [places]
+      summary: Search for a business by name or Maps URL
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Business name or Google Maps URL
+      responses:
+        "200":
+          description: List of matching places
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlaceSummary"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /places/{placeId}:
+    get:
+      operationId: getPlaceDetails
+      tags: [places]
+      summary: Get detailed info for a place including reviews
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Place details with reviews and photos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceDetails"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /places/photo:
+    get:
+      operationId: getPlacePhoto
+      tags: [places]
+      summary: Proxy a place photo by its photo reference
+      parameters:
+        - name: photoRef
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: maxwidth
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Photo image binary
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+
+  /places/{placeId}/download:
+    get:
+      operationId: downloadPlacePackage
+      tags: [places]
+      summary: Download a ZIP of all photos, reviews, and business info
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ZIP file download
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+
+  /brief/generate:
+    post:
+      operationId: generateBrief
+      tags: [brief]
+      summary: Generate an AI website brief from place details and reviews
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BriefInput"
+      responses:
+        "200":
+          description: Generated website brief
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BriefResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /leads/search:
+    post:
+      operationId: searchLeads
+      tags: [leads]
+      summary: Find businesses with 20+ reviews and no website
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadSearchInput"
+      responses:
+        "200":
+          description: List of potential leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +191,223 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    PlaceSummary:
+      type: object
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        types:
+          type: array
+          items:
+            type: string
+      required:
+        - placeId
+        - name
+        - address
+        - rating
+        - reviewCount
+        - photoUrl
+        - types
+
+    Review:
+      type: object
+      properties:
+        author:
+          type: string
+        rating:
+          type: integer
+        text:
+          type: string
+        time:
+          type: string
+      required:
+        - author
+        - rating
+        - text
+        - time
+
+    PlaceDetails:
+      type: object
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        priceLevel:
+          type: ["integer", "null"]
+        types:
+          type: array
+          items:
+            type: string
+        hours:
+          type: ["string", "null"]
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        photoRefs:
+          type: array
+          items:
+            type: string
+        mapsUrl:
+          type: ["string", "null"]
+      required:
+        - placeId
+        - name
+        - address
+        - phone
+        - website
+        - rating
+        - reviewCount
+        - priceLevel
+        - types
+        - hours
+        - reviews
+        - photoRefs
+        - mapsUrl
+
+    BriefInput:
+      type: object
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        types:
+          type: array
+          items:
+            type: string
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        priceLevel:
+          type: ["integer", "null"]
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        hours:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+      required:
+        - placeId
+        - name
+        - address
+        - types
+        - rating
+        - reviewCount
+        - priceLevel
+        - reviews
+        - hours
+        - phone
+        - website
+
+    BriefResult:
+      type: object
+      properties:
+        vibeDescription:
+          type: string
+        targetAudience:
+          type: string
+        keySellingPoints:
+          type: array
+          items:
+            type: string
+        colorPaletteSuggestions:
+          type: array
+          items:
+            type: string
+        sampleHeadline:
+          type: string
+        sampleTagline:
+          type: string
+        cuisineStyle:
+          type: string
+        masterPrompt:
+          type: string
+      required:
+        - vibeDescription
+        - targetAudience
+        - keySellingPoints
+        - colorPaletteSuggestions
+        - sampleHeadline
+        - sampleTagline
+        - cuisineStyle
+        - masterPrompt
+
+    LeadSearchInput:
+      type: object
+      properties:
+        query:
+          type: string
+          description: e.g. "Mexican restaurants in Issaquah WA"
+        minReviews:
+          type: integer
+          description: Minimum number of reviews (default 20)
+      required:
+        - query
+
+    Lead:
+      type: object
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        website:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        types:
+          type: array
+          items:
+            type: string
+      required:
+        - placeId
+        - name
+        - address
+        - rating
+        - reviewCount
+        - website
+        - phone
+        - types
