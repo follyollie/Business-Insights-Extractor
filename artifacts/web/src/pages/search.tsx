@@ -65,12 +65,27 @@ export default function Search() {
     }
   );
 
+  // Handle ticker card clicks when already on this page
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const q = params.get("q");
-    if (q) {
+    const handler = (e: Event) => {
+      const q = (e as CustomEvent<{ query: string }>).detail.query;
+      sessionStorage.removeItem("tickerSearch");
       setQuery(q);
       setActiveQuery(q);
+      setTimeout(() => refetch(), 0);
+    };
+    window.addEventListener("ticker-search", handler);
+    return () => window.removeEventListener("ticker-search", handler);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Handle ticker card clicks when navigating to this page from elsewhere
+  useEffect(() => {
+    const stored = sessionStorage.getItem("tickerSearch");
+    if (stored) {
+      sessionStorage.removeItem("tickerSearch");
+      setQuery(stored);
+      setActiveQuery(stored);
       setTimeout(() => refetch(), 0);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { useLocation } from "wouter";
 import {
   Utensils, Car, Wrench, Scissors, Smile, Cake, Dumbbell,
   Flower2, Leaf, Scale, Shirt, Zap,
@@ -26,34 +26,44 @@ const BUSINESSES: {
   { name: "FastFix Electrical", city: "Columbus, OH", type: "Electrician", icon: <Zap className="h-6 w-6" />, color: "text-yellow-500", bg: "bg-yellow-500/12" },
 ];
 
-function TickerCard({ b }: { b: typeof BUSINESSES[0] }) {
-  const href = `/?q=${encodeURIComponent(b.name + " " + b.city)}`;
+type Business = typeof BUSINESSES[0];
+
+function TickerCard({ b, onSelect }: { b: Business; onSelect: () => void }) {
   return (
-    <Link href={href}>
-      <div className="flex items-center gap-3.5 bg-card border border-border/50 rounded-xl px-4 py-3 shrink-0 w-[270px] mx-2 cursor-pointer hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm transition-all group">
-        <div className={`w-12 h-12 rounded-xl ${b.bg} flex items-center justify-center shrink-0 ${b.color} group-hover:scale-105 transition-transform`}>
-          {b.icon}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors leading-tight">{b.name}</p>
-          <p className="text-xs text-muted-foreground truncate mt-0.5">{b.city} · {b.type}</p>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-destructive bg-destructive/8 border border-destructive/20 rounded-full px-2 py-0.5 mt-1.5">
-            ✕ No Website
-          </span>
-        </div>
+    <div
+      onClick={onSelect}
+      className="flex items-center gap-3.5 bg-card border border-border/50 rounded-xl px-4 py-3 shrink-0 w-[270px] mx-2 cursor-pointer hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm transition-all group select-none"
+    >
+      <div className={`w-12 h-12 rounded-xl ${b.bg} flex items-center justify-center shrink-0 ${b.color} group-hover:scale-105 transition-transform`}>
+        {b.icon}
       </div>
-    </Link>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors leading-tight">{b.name}</p>
+        <p className="text-xs text-muted-foreground truncate mt-0.5">{b.city} · {b.type}</p>
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-destructive bg-destructive/8 border border-destructive/20 rounded-full px-2 py-0.5 mt-1.5">
+          ✕ No Website
+        </span>
+      </div>
+    </div>
   );
 }
 
 export default function BusinessTicker() {
+  const [, navigate] = useLocation();
   const doubled = [...BUSINESSES, ...BUSINESSES];
+
+  const handleSelect = (b: Business) => {
+    const query = `${b.name} ${b.city}`;
+    sessionStorage.setItem("tickerSearch", query);
+    window.dispatchEvent(new CustomEvent("ticker-search", { detail: { query } }));
+    navigate("/");
+  };
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur border-t border-border/60 shadow-[0_-2px_8px_rgba(0,0,0,0.07)] py-3 overflow-hidden">
       <div className="flex items-center gap-0 ticker-track" style={{ width: "max-content" }}>
         {doubled.map((b, i) => (
-          <TickerCard key={i} b={b} />
+          <TickerCard key={i} b={b} onSelect={() => handleSelect(b)} />
         ))}
       </div>
     </div>
