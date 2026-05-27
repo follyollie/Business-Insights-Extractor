@@ -1,0 +1,95 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 56px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .nav-left { display: flex; align-items: center; gap: 2rem; }
+  .nav-logo { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-link { font-size: 14px; color: var(--color-text-secondary); cursor: pointer; display: flex; align-items: center; gap: 5px; transition: color 0.15s; }
+  .nav-link:hover { color: var(--color-text-primary); }
+  .nav-link.active { color: var(--color-text-primary); }
+  .api-badge { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-success); background: var(--color-background-success); border: 0.5px solid var(--color-border-success); padding: 4px 12px; border-radius: var(--border-radius-md); }
+
+  .hero { padding: 5rem 2rem 3rem; text-align: center; max-width: 680px; margin: 0 auto; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: #0C447C; background: #E6F1FB; border: 0.5px solid #B5D4F4; padding: 4px 12px; border-radius: 100px; margin-bottom: 1.5rem; letter-spacing: 0.03em; text-transform: uppercase; }
+  .hero h1 { font-size: 40px; font-weight: 500; color: var(--color-text-primary); line-height: 1.2; margin-bottom: 1rem; }
+  .hero h1 span { color: #185FA5; }
+  .hero p { font-size: 16px; color: var(--color-text-secondary); line-height: 1.7; max-width: 460px; margin: 0 auto 2.5rem; }
+
+  .search-box { display: flex; gap: 10px; background: var(--color-background-primary); border: 1.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 6px 6px 6px 16px; align-items: center; transition: border-color 0.15s; }
+  .search-box:focus-within { border-color: #185FA5; }
+  .search-box input { flex: 1; border: none; outline: none; font-size: 15px; background: transparent; color: var(--color-text-primary); }
+  .search-box input::placeholder { color: var(--color-text-tertiary); }
+  .search-btn { background: #185FA5; color: #fff; border: none; border-radius: 8px; padding: 8px 20px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.15s; white-space: nowrap; }
+  .search-btn:hover { background: #0C447C; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 680px; margin: 3rem auto 0; }
+  .feature-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; text-align: left; }
+  .feat-icon { width: 36px; height: 36px; border-radius: var(--border-radius-md); background: #E6F1FB; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; }
+  .feat-icon i { font-size: 18px; color: #185FA5; }
+  .feature-card h3 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .feature-card p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+
+  .recent-label { font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin: 2.5rem auto 0.75rem; max-width: 680px; padding: 0 0.25rem; }
+  .recent-chips { display: flex; gap: 8px; flex-wrap: wrap; max-width: 680px; margin: 0 auto; }
+  .chip { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 100px; padding: 5px 12px; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+  .chip:hover { color: var(--color-text-primary); border-color: var(--color-border-secondary); }
+  .chip i { font-size: 13px; }
+</style>
+
+<h2 class="sr-only">Website Brief Generator — redesigned UI mockup</h2>
+
+<div class="nav">
+  <div class="nav-left">
+    <div class="nav-logo">
+      <i class="ti ti-tooth" style="font-size:20px; color:#185FA5;" aria-hidden="true"></i>
+      BriefGen
+    </div>
+    <nav class="nav-links">
+      <span class="nav-link active"><i class="ti ti-search" aria-hidden="true"></i> Search</span>
+      <span class="nav-link"><i class="ti ti-users" aria-hidden="true"></i> Lead Finder</span>
+    </nav>
+  </div>
+  <div class="api-badge">
+    <i class="ti ti-circle-check" aria-hidden="true"></i> API Connected
+  </div>
+</div>
+
+<div style="background: var(--color-background-tertiary); padding-bottom: 4rem;">
+  <div class="hero">
+    <div class="pill"><i class="ti ti-sparkles" style="font-size:11px;" aria-hidden="true"></i> Professional Research Tool</div>
+    <h1>Generate <span>Dentist</span> Briefs</h1>
+    <p>Enter a business name or Google Maps URL. We'll pull the data, analyze reviews, and generate a comprehensive website brief in seconds.</p>
+    <div class="search-box">
+      <i class="ti ti-search" style="font-size:16px; color:var(--color-text-tertiary);" aria-hidden="true"></i>
+      <input type="text" placeholder="Search by name, address, or paste a Google Maps URL..." />
+      <button class="search-btn"><i class="ti ti-arrow-right" aria-hidden="true"></i> Search</button>
+    </div>
+  </div>
+
+  <div class="recent-label">Quick searches</div>
+  <div class="recent-chips" style="padding: 0 2rem; justify-content: center;">
+    <span class="chip"><i class="ti ti-clock" aria-hidden="true"></i> Bright Smile Dental, Austin TX</span>
+    <span class="chip"><i class="ti ti-clock" aria-hidden="true"></i> Pacific Coast Dentistry</span>
+    <span class="chip"><i class="ti ti-clock" aria-hidden="true"></i> Greenfield Family Dental</span>
+  </div>
+
+  <div class="features" style="padding: 0 2rem;">
+    <div class="feature-card">
+      <div class="feat-icon"><i class="ti ti-database" aria-hidden="true"></i></div>
+      <h3>Pull live data</h3>
+      <p>Automatically fetches reviews, ratings, and business info from Google Maps.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon"><i class="ti ti-brain" aria-hidden="true"></i></div>
+      <h3>AI analysis</h3>
+      <p>Claude analyzes sentiment, highlights USPs, and identifies key patient themes.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon"><i class="ti ti-file-description" aria-hidden="true"></i></div>
+      <h3>Ready-to-use brief</h3>
+      <p>Receive a structured website brief you can hand straight to a designer.</p>
+    </div>
+  </div>
+</div>
