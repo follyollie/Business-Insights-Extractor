@@ -1,8 +1,17 @@
 import { Router } from "express";
 import { GenerateBriefBody } from "@workspace/api-zod";
-import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router = Router();
+
+async function getOpenAIClient() {
+  let mod: typeof import("@workspace/integrations-openai-ai-server");
+  try {
+    mod = await import("@workspace/integrations-openai-ai-server");
+  } catch (err: any) {
+    throw new Error("OpenAI AI integration is not configured. Please provision it in Replit.");
+  }
+  return mod.openai;
+}
 
 router.post("/brief/generate", async (req, res) => {
   try {
@@ -12,6 +21,13 @@ router.post("/brief/generate", async (req, res) => {
     }
 
     const place = parsed.data;
+
+    let openai: Awaited<ReturnType<typeof getOpenAIClient>>;
+    try {
+      openai = await getOpenAIClient();
+    } catch (err: any) {
+      return res.status(503).json({ error: err.message });
+    }
 
     const priceLevelMap: Record<number, string> = {
       0: "Free",

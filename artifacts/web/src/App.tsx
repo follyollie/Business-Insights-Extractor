@@ -8,6 +8,7 @@ import Details from "@/pages/details";
 import Brief from "@/pages/brief";
 import Leads from "@/pages/leads";
 import Layout from "@/components/layout";
+import { ApiKeyProvider } from "@/context/api-key-context";
 import { useEffect } from "react";
 
 const queryClient = new QueryClient();
@@ -33,12 +34,14 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
+      <ApiKeyProvider>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </ApiKeyProvider>
     </QueryClientProvider>
   );
 }
