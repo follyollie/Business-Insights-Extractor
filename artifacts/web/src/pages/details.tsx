@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { useGetPlaceDetails, useGenerateBrief } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -7,29 +6,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import Stars from "@/components/stars";
 import {
-  MapPin, Phone, Globe, Clock, Download, Sparkles,
+  MapPin, Phone, Globe, Clock, Sparkles,
   ArrowLeft, Star, DollarSign, MessageSquare
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { photoUrl, downloadPackage } from "@/lib/places-url";
+import { photoUrl } from "@/lib/places-url";
 
 export default function Details() {
   const params = useParams<{ placeId: string }>();
   const placeId = params.placeId ?? "";
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [downloading, setDownloading] = useState(false);
-
-  const handleDownload = async () => {
-    setDownloading(true);
-    try {
-      await downloadPackage(placeId);
-    } catch (err: any) {
-      toast({ title: "Download failed", description: err?.message ?? "Unknown error", variant: "destructive" });
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   const { data: place, isLoading, error } = useGetPlaceDetails(placeId, {
     query: { enabled: !!placeId, queryKey: [`/api/places/${placeId}`] },
@@ -123,16 +110,6 @@ export default function Details() {
             </div>
 
             <div className="flex gap-3 shrink-0">
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={handleDownload}
-                disabled={downloading}
-                data-testid="button-download"
-              >
-                <Download className="h-4 w-4" />
-                {downloading ? "Downloading..." : "Download Package"}
-              </Button>
               <Button
                 onClick={handleGenerateBrief}
                 disabled={generateBrief.isPending}
