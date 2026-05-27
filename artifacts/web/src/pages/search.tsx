@@ -28,7 +28,7 @@ export default function Search() {
         setIndustryIndex((i) => (i + 1) % INDUSTRIES.length);
         setFade(true);
       }, 300);
-    }, 2200);
+    }, 3800);
     return () => clearInterval(interval);
   }, []);
 
