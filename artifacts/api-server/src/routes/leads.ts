@@ -3,11 +3,13 @@ import { SearchLeadsBody } from "@workspace/api-zod";
 
 const router = Router();
 
-const MAPS_KEY = () => {
-  const k = process.env.GOOGLE_MAPS_API_KEY;
-  if (!k) throw new Error("GOOGLE_MAPS_API_KEY not set");
-  return k;
-};
+function MAPS_KEY(req?: import("express").Request): string {
+  const envKey = process.env.GOOGLE_MAPS_API_KEY;
+  if (envKey) return envKey;
+  const headerKey = req?.headers["x-google-maps-api-key"];
+  if (typeof headerKey === "string" && headerKey.trim()) return headerKey.trim();
+  throw new Error("Google Maps API key is not configured. Please set your API key in the app settings.");
+}
 
 async function fetchJson(url: string) {
   const res = await fetch(url);
@@ -24,7 +26,7 @@ router.post("/leads/search", async (req, res) => {
 
     const { query, minReviews = 20 } = parsed.data;
 
-    const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(query)}&key=${MAPS_KEY()}`;
+    const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(query)}&key=${MAPS_KEY(req)}`;
     const data = await fetchJson(url);
 
     if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
@@ -45,7 +47,7 @@ router.post("/leads/search", async (req, res) => {
 
     for (const candidate of toCheck) {
       try {
-        const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(candidate.place_id)}&fields=place_id,name,formatted_address,rating,user_ratings_total,website,formatted_phone_number,types&key=${MAPS_KEY()}`;
+        const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(candidate.place_id)}&fields=place_id,name,formatted_address,rating,user_ratings_total,website,formatted_phone_number,types&key=${MAPS_KEY(req)}`;
         const detail = await fetchJson(detailUrl);
         if (detail.status !== "OK") continue;
         const p = detail.result;

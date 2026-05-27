@@ -6,11 +6,13 @@ const archiver = _require("archiver") as typeof import("archiver");
 
 const router = Router();
 
-const MAPS_KEY = () => {
-  const k = process.env.GOOGLE_MAPS_API_KEY;
-  if (!k) throw new Error("GOOGLE_MAPS_API_KEY not set");
-  return k;
-};
+function MAPS_KEY(req?: import("express").Request): string {
+  const envKey = process.env.GOOGLE_MAPS_API_KEY;
+  if (envKey) return envKey;
+  const headerKey = req?.headers["x-google-maps-api-key"];
+  if (typeof headerKey === "string" && headerKey.trim()) return headerKey.trim();
+  throw new Error("Google Maps API key is not configured. Please set your API key in the app settings.");
+}
 
 function extractPlaceIdFromUrl(input: string): string | null {
   const match = input.match(/place_id=([^&]+)/);
@@ -46,7 +48,7 @@ router.get("/places/search", async (req, res) => {
     if (query.includes("google.com/maps")) {
       const pid = extractPlaceIdFromUrl(query);
       if (pid) {
-        const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(pid)}&fields=place_id,name,formatted_address,rating,user_ratings_total,photos,types&key=${MAPS_KEY()}`;
+        const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(pid)}&fields=place_id,name,formatted_address,rating,user_ratings_total,photos,types&key=${MAPS_KEY(req)}`;
         const detail = await fetchJson(detailUrl);
         if (detail.status !== "OK") {
           return res.status(404).json({ error: "Place not found from URL" });
@@ -65,7 +67,7 @@ router.get("/places/search", async (req, res) => {
       }
     }
 
-    const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${MAPS_KEY()}`;
+    const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${MAPS_KEY(req)}`;
     const data = await fetchJson(url);
     if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
       return res.status(400).json({ error: data.error_message ?? data.status });
@@ -97,7 +99,7 @@ router.get("/places/photo", async (req, res) => {
     }
     const { photoRef, maxwidth } = parsed.data;
     const w = maxwidth ?? 800;
-    const url = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=${w}&photoreference=${encodeURIComponent(photoRef)}&key=${MAPS_KEY()}`;
+    const url = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=${w}&photoreference=${encodeURIComponent(photoRef)}&key=${MAPS_KEY(req)}`;
     const photoRes = await fetch(url);
     if (!photoRes.ok) {
       return res.status(photoRes.status).json({ error: "Failed to fetch photo" });
@@ -124,7 +126,7 @@ router.get("/places/:placeId", async (req, res) => {
       "website", "rating", "user_ratings_total", "price_level",
       "types", "opening_hours", "reviews", "photos", "url"
     ].join(",");
-    const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=${fields}&key=${MAPS_KEY()}`;
+    const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=${fields}&key=${MAPS_KEY(req)}`;
     const data = await fetchJson(url);
     if (data.status !== "OK") {
       return res.status(404).json({ error: data.error_message ?? "Place not found" });
@@ -172,7 +174,7 @@ router.get("/places/:placeId/download", async (req, res): Promise<void> => {
       "website", "rating", "user_ratings_total", "price_level",
       "types", "opening_hours", "reviews", "photos", "url"
     ].join(",");
-    const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=${fields}&key=${MAPS_KEY()}`;
+    const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=${fields}&key=${MAPS_KEY(req)}`;
     const data = await fetchJson(detailUrl);
     if (data.status !== "OK") {
       res.status(404).json({ error: "Place not found" });
@@ -218,7 +220,7 @@ router.get("/places/:placeId/download", async (req, res): Promise<void> => {
     for (let i = 0; i < photoRefs.length; i++) {
       const ref = photoRefs[i];
       try {
-        const photoUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photoreference=${encodeURIComponent(ref)}&key=${MAPS_KEY()}`;
+        const photoUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photoreference=${encodeURIComponent(ref)}&key=${MAPS_KEY(req)}`;
         const photoRes = await fetch(photoUrl);
         if (photoRes.ok) {
           const buf = await photoRes.arrayBuffer();

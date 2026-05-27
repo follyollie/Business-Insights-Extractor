@@ -17,6 +17,15 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
 let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
+let _customHeaderGetter: (() => Record<string, string>) | null = null;
+
+/**
+ * Register a getter that supplies additional request headers.
+ * Called before every fetch; the returned headers are merged into the request.
+ */
+export function setCustomHeaderGetter(getter: (() => Record<string, string>) | null): void {
+  _customHeaderGetter = getter;
+}
 
 /**
  * Set a base URL that is prepended to every relative request URL
@@ -355,6 +364,16 @@ export async function customFetch<T = unknown>(
     const token = await _authTokenGetter();
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
+    }
+  }
+
+  // Attach custom headers (e.g. x-google-maps-api-key) when configured.
+  if (_customHeaderGetter) {
+    const customHeaders = _customHeaderGetter();
+    for (const [key, value] of Object.entries(customHeaders)) {
+      if (!headers.has(key)) {
+        headers.set(key, value);
+      }
     }
   }
 

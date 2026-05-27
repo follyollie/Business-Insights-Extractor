@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import { Briefcase, Search, Target, Key, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,8 +5,7 @@ import { ApiKeyModal } from "@/components/api-key-modal";
 import { useApiKey } from "@/context/api-key-context";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const [showModal, setShowModal] = useState(false);
-  const { apiKey, serverHasKey } = useApiKey();
+  const { apiKey, serverHasKey, showModal, openModal, closeModal } = useApiKey();
 
   const hasKey = serverHasKey || !!apiKey;
 
@@ -34,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             variant={hasKey ? "ghost" : "outline"}
             size="sm"
             className={`gap-1.5 text-xs ${hasKey ? "text-muted-foreground" : "border-primary/50 text-primary hover:bg-primary/10"}`}
-            onClick={() => setShowModal(true)}
+            onClick={openModal}
             data-testid="button-api-key-settings"
           >
             {hasKey
@@ -49,7 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <ApiKeyModal open={showModal} onClose={() => setShowModal(false)} />
+      <ApiKeyModal open={showModal} onClose={closeModal} />
     </div>
   );
 }
