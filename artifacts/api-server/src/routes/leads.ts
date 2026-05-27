@@ -35,13 +35,11 @@ router.post("/leads/search", async (req, res) => {
 
     const places = (data.results ?? []) as any[];
 
-    // Filter: must have >= minReviews and no website (we check via details)
-    // To avoid too many detail calls, first filter by review count, then batch detail checks
+    // Filter by minimum review count, then fetch details for all candidates
     const candidates = places.filter(
       (p: any) => (p.user_ratings_total ?? 0) >= minReviews
     );
 
-    // Fetch details for candidates to check website field (limit to 10)
     const leads: any[] = [];
     const toCheck = candidates.slice(0, 20);
 
@@ -52,9 +50,8 @@ router.post("/leads/search", async (req, res) => {
         if (detail.status !== "OK") continue;
         const p = detail.result;
 
-        // Lead = has reviews >= min AND no website (trim to catch whitespace-only values)
-        const hasWebsite = !!(p.website?.trim());
-        if (!hasWebsite && (p.user_ratings_total ?? 0) >= minReviews) {
+        if ((p.user_ratings_total ?? 0) >= minReviews) {
+          const hasWebsite = !!(p.website?.trim());
           leads.push({
             placeId: p.place_id,
             name: p.name,
@@ -62,6 +59,7 @@ router.post("/leads/search", async (req, res) => {
             rating: p.rating ?? null,
             reviewCount: p.user_ratings_total ?? null,
             website: p.website ?? null,
+            hasWebsite,
             phone: p.formatted_phone_number ?? null,
             types: p.types ?? [],
           });
@@ -70,6 +68,12 @@ router.post("/leads/search", async (req, res) => {
         // skip failed detail fetches
       }
     }
+
+    // Sort: no website first, then by review count descending
+    leads.sort((a, b) => {
+      if (a.hasWebsite !== b.hasWebsite) return a.hasWebsite ? 1 : -1;
+      return (b.reviewCount ?? 0) - (a.reviewCount ?? 0);
+    });
 
     return res.json(leads);
   } catch (err: any) {

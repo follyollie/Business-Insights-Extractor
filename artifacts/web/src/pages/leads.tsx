@@ -25,6 +25,10 @@ export default function Leads() {
   const leads = searchLeads.data ?? [];
 
   const sorted = [...leads].sort((a, b) => {
+    const aHasWebsite = !!(a.website?.trim());
+    const bHasWebsite = !!(b.website?.trim());
+    // No-website businesses always sort first
+    if (aHasWebsite !== bHasWebsite) return aHasWebsite ? 1 : -1;
     const av = sortBy === "reviewCount" ? (a.reviewCount ?? 0) : (a.rating ?? 0);
     const bv = sortBy === "reviewCount" ? (b.reviewCount ?? 0) : (b.rating ?? 0);
     return sortDir === "desc" ? bv - av : av - bv;
@@ -54,7 +58,7 @@ export default function Leads() {
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight">Find Potential Clients</h1>
         <p className="text-muted-foreground mt-2 max-w-2xl">
-          Discover businesses with 20+ reviews but no website — prime candidates for your web design services.
+          Discover businesses with 20+ reviews — businesses without a website are listed first as the best candidates for your web design services.
         </p>
       </div>
 
@@ -85,7 +89,7 @@ export default function Leads() {
 
           <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
             <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-500" />
-            <span>Filters for businesses with 20+ Google reviews and no website listed on Google. <strong>Always verify on Google Maps</strong> before outreach — API data can occasionally lag behind real-world updates.</span>
+            <span>Shows all businesses with 20+ reviews. Those without a website are listed first. <strong>Always verify on Google Maps</strong> before outreach — API data can occasionally lag behind real-world updates.</span>
           </div>
         </CardContent>
       </Card>
@@ -114,8 +118,12 @@ export default function Leads() {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-muted-foreground" data-testid="text-leads-count">
               {sorted.length === 0
-                ? "No leads found"
-                : `${sorted.length} lead${sorted.length === 1 ? "" : "s"} found`}
+                ? "No businesses found"
+                : (() => {
+                    const noWebsite = sorted.filter(l => !l.website?.trim()).length;
+                    const withWebsite = sorted.length - noWebsite;
+                    return `${sorted.length} business${sorted.length === 1 ? "" : "es"} found — ${noWebsite} without a website, ${withWebsite} with`;
+                  })()}
             </h2>
           </div>
 
@@ -174,9 +182,21 @@ export default function Leads() {
                             {t.replace(/_/g, " ")}
                           </Badge>
                         ))}
-                        <Badge variant="outline" className="text-xs border-destructive/50 text-destructive mt-1 ml-1">
-                          No website
-                        </Badge>
+                        {lead.website?.trim() ? (
+                          <a
+                            href={lead.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs border border-emerald-500/40 text-emerald-500 bg-emerald-500/10 rounded-full px-2 py-0.5 mt-1 ml-1 hover:bg-emerald-500/20 transition-colors"
+                          >
+                            <ExternalLink className="h-2.5 w-2.5" />
+                            Has website
+                          </a>
+                        ) : (
+                          <Badge variant="outline" className="text-xs border-destructive/50 text-destructive mt-1 ml-1">
+                            No website
+                          </Badge>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
                         <span className="flex items-start gap-1">
