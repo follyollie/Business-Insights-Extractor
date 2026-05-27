@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { useGetPlaceDetails, useGenerateBrief } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -10,12 +11,25 @@ import {
   ArrowLeft, Star, DollarSign, MessageSquare
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { photoUrl, downloadPackage } from "@/lib/places-url";
 
 export default function Details() {
   const params = useParams<{ placeId: string }>();
   const placeId = params.placeId ?? "";
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      await downloadPackage(placeId);
+    } catch (err: any) {
+      toast({ title: "Download failed", description: err?.message ?? "Unknown error", variant: "destructive" });
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const { data: place, isLoading, error } = useGetPlaceDetails(placeId, {
     query: { enabled: !!placeId, queryKey: [`/api/places/${placeId}`] },
@@ -109,16 +123,16 @@ export default function Details() {
             </div>
 
             <div className="flex gap-3 shrink-0">
-              <a
-                href={`/api/places/${placeId}/download`}
-                download
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={handleDownload}
+                disabled={downloading}
                 data-testid="button-download"
               >
-                <Button variant="outline" className="gap-2">
-                  <Download className="h-4 w-4" />
-                  Download Package
-                </Button>
-              </a>
+                <Download className="h-4 w-4" />
+                {downloading ? "Downloading..." : "Download Package"}
+              </Button>
               <Button
                 onClick={handleGenerateBrief}
                 disabled={generateBrief.isPending}
@@ -232,7 +246,7 @@ export default function Details() {
                 {place.photoRefs.map((ref, i) => (
                   <div key={i} className="aspect-square overflow-hidden rounded-lg bg-muted border border-border">
                     <img
-                      src={`/api/places/photo?photoRef=${encodeURIComponent(ref)}&maxwidth=600`}
+                      src={photoUrl(ref, 600)}
                       alt={`${place.name} photo ${i + 1}`}
                       className="h-full w-full object-cover hover:scale-105 transition-transform duration-200"
                       loading="lazy"

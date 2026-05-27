@@ -7,6 +7,7 @@ import { Search as SearchIcon, MapPin, Star, Building2, ChevronRight } from "luc
 import { Link } from "wouter";
 import Stars from "@/components/stars";
 import { Skeleton } from "@/components/ui/skeleton";
+import { appendApiKey } from "@/lib/places-url";
 
 export default function Search() {
   const [query, setQuery] = useState("");
@@ -93,7 +94,7 @@ export default function Search() {
                       <div className="flex gap-4 items-start">
                         {place.photoUrl ? (
                           <div className="h-20 w-20 shrink-0 overflow-hidden rounded-md bg-muted border border-border">
-                            <img src={place.photoUrl} alt={place.name} className="h-full w-full object-cover" />
+                            <img src={appendApiKey(place.photoUrl)} alt={place.name} className="h-full w-full object-cover" />
                           </div>
                         ) : (
                           <div className="h-20 w-20 shrink-0 rounded-md bg-muted flex items-center justify-center border border-border">

@@ -11,6 +11,8 @@ function MAPS_KEY(req?: import("express").Request): string {
   if (envKey) return envKey;
   const headerKey = req?.headers["x-google-maps-api-key"];
   if (typeof headerKey === "string" && headerKey.trim()) return headerKey.trim();
+  const queryKey = typeof req?.query?.["apikey"] === "string" ? req.query["apikey"] : null;
+  if (queryKey && queryKey.trim()) return queryKey.trim();
   throw new Error("Google Maps API key is not configured. Please set your API key in the app settings.");
 }
 
@@ -48,22 +50,23 @@ router.get("/places/search", async (req, res) => {
     if (query.includes("google.com/maps")) {
       const pid = extractPlaceIdFromUrl(query);
       if (pid) {
-        const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(pid)}&fields=place_id,name,formatted_address,rating,user_ratings_total,photos,types&key=${MAPS_KEY(req)}`;
-        const detail = await fetchJson(detailUrl);
-        if (detail.status !== "OK") {
-          return res.status(404).json({ error: "Place not found from URL" });
-        }
-        const p = detail.result;
-        const photoRef = p.photos?.[0]?.photo_reference ?? null;
-        return res.json([{
-          placeId: p.place_id,
-          name: p.name,
-          address: p.formatted_address ?? "",
-          rating: p.rating ?? null,
-          reviewCount: p.user_ratings_total ?? null,
-          photoUrl: photoRef ? `/api/places/photo?photoRef=${encodeURIComponent(photoRef)}&maxwidth=400` : null,
-          types: p.types ?? [],
-        }]);
+        try {
+          const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(pid)}&fields=place_id,name,formatted_address,rating,user_ratings_total,photos,types&key=${MAPS_KEY(req)}`;
+          const detail = await fetchJson(detailUrl);
+          if (detail.status === "OK") {
+            const p = detail.result;
+            const photoRef = p.photos?.[0]?.photo_reference ?? null;
+            return res.json([{
+              placeId: p.place_id,
+              name: p.name,
+              address: p.formatted_address ?? "",
+              rating: p.rating ?? null,
+              reviewCount: p.user_ratings_total ?? null,
+              photoUrl: photoRef ? `/api/places/photo?photoRef=${encodeURIComponent(photoRef)}&maxwidth=400` : null,
+              types: p.types ?? [],
+            }]);
+          }
+        } catch (_) {}
       }
     }
 
