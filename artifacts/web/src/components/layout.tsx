@@ -27,7 +27,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-[100dvh] flex flex-col w-full">
-      <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 shadow-sm">
         <div className="container flex h-14 items-center gap-6">
           <Link href="/" className="flex items-center gap-2 shrink-0" data-testid="link-home">
             <Globe className="h-4.5 w-4.5 text-primary" style={{ width: 18, height: 18 }} />

@@ -46,7 +46,7 @@ export default function BusinessTicker() {
   const doubled = [...BUSINESSES, ...BUSINESSES];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur border-t border-border/50 py-2.5 overflow-hidden">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur border-t border-border/60 shadow-[0_-1px_3px_rgba(0,0,0,0.06)] py-2.5 overflow-hidden">
       <div className="flex items-center gap-0 ticker-track" style={{ width: "max-content" }}>
         {doubled.map((b, i) => (
           <TickerCard key={i} b={b} />

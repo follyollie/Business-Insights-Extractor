@@ -85,16 +85,16 @@ export default function Search() {
     <div className="animate-in fade-in duration-300 -mt-6 -mx-4 sm:-mx-6">
 
       {/* Hero section */}
-      <div className="bg-muted/30 border-b border-border/50 px-4 sm:px-6 pb-10 pt-12">
+      <div className="bg-gradient-to-b from-blue-50/80 via-blue-50/30 to-background border-b border-border/50 px-4 sm:px-6 pb-7 pt-7">
         <div className="max-w-2xl mx-auto flex flex-col items-center text-center">
 
           {/* Pill */}
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary uppercase tracking-widest mb-6">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary uppercase tracking-widest mb-3">
             <span className="text-[10px]">✦</span> Professional Research Tool
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight mb-4 leading-[1.2]">
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight mb-2.5 leading-[1.2]">
             Generate{" "}
             <span
               className="text-primary inline-block transition-all duration-300"
@@ -105,18 +105,18 @@ export default function Search() {
             Briefs
           </h1>
 
-          <p className="text-base text-muted-foreground leading-relaxed max-w-md mb-8">
-            Enter a business name or Google Maps URL. We'll pull the data, analyze reviews, and generate a comprehensive website brief in seconds.
+          <p className="text-[15px] text-muted-foreground leading-relaxed max-w-md mb-5">
+            Enter a business name or Google Maps URL. We'll pull live data, analyze reviews, and generate a ready-to-use website brief in seconds.
           </p>
 
           {/* Integrated search box */}
           <form onSubmit={handleSubmit} className="w-full">
-            <div className="flex items-center gap-3 bg-background border-2 border-border rounded-xl px-4 py-2 focus-within:border-primary/60 transition-colors shadow-sm">
+            <div className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-2 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-sm">
               <SearchIcon className="h-4 w-4 text-muted-foreground shrink-0" />
               <input
                 type="text"
                 placeholder="Search by name, address, or paste a Google Maps URL..."
-                className="flex-1 bg-transparent outline-none text-[15px] text-foreground placeholder:text-muted-foreground/60 py-1.5"
+                className="flex-1 bg-transparent outline-none text-[15px] text-foreground placeholder:text-muted-foreground/50 py-1.5"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 data-testid="input-search"
@@ -135,14 +135,14 @@ export default function Search() {
 
           {/* Quick search chips — only show when no results */}
           {!hasResults && (
-            <div className="mt-5 flex flex-col items-center gap-2 w-full">
-              <p className="text-xs font-medium text-muted-foreground/60 uppercase tracking-wider">Quick searches</p>
-              <div className="flex flex-wrap gap-2 justify-center">
+            <div className="mt-4 flex flex-col items-center gap-2 w-full">
+              <p className="text-[11px] font-medium text-muted-foreground/50 uppercase tracking-wider">Quick searches</p>
+              <div className="flex flex-wrap gap-1.5 justify-center">
                 {QUICK_SEARCHES.map((q) => (
                   <button
                     key={q}
                     onClick={() => handleQuickSearch(q)}
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background border border-border rounded-full px-3 py-1.5 hover:border-primary/50 hover:text-foreground transition-colors"
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground bg-card border border-border rounded-full px-3 py-1.5 hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-colors"
                   >
                     <Clock className="h-3 w-3" />
                     {q}
@@ -155,13 +155,13 @@ export default function Search() {
 
         {/* Feature cards — only show when no results */}
         {!hasResults && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mt-10">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mt-5">
             {FEATURES.map((f) => (
-              <div key={f.title} className="bg-background border border-border/60 rounded-xl p-4 text-left">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
+              <div key={f.title} className="bg-card border border-border/70 rounded-xl p-4 text-left shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center mb-2.5">
                   {f.icon}
                 </div>
-                <h3 className="text-sm font-medium text-foreground mb-1">{f.title}</h3>
+                <h3 className="text-sm font-semibold text-foreground mb-1">{f.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
               </div>
             ))}

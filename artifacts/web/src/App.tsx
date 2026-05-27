@@ -9,8 +9,6 @@ import Brief from "@/pages/brief";
 import Leads from "@/pages/leads";
 import Layout from "@/components/layout";
 import { ApiKeyProvider } from "@/context/api-key-context";
-import { useEffect } from "react";
-
 const queryClient = new QueryClient();
 
 function Router() {
@@ -28,9 +26,6 @@ function Router() {
 }
 
 function App() {
-  useEffect(() => {
-    document.documentElement.classList.add("dark");
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
