@@ -3,6 +3,7 @@ import { Globe, Search, Target, Key, CheckCircle } from "lucide-react";
 import { ApiKeyModal } from "@/components/api-key-modal";
 import { useApiKey } from "@/context/api-key-context";
 import { useLocation } from "wouter";
+import BusinessTicker from "@/components/business-ticker";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { apiKey, serverHasKey, showModal, openModal, closeModal } = useApiKey();
@@ -55,10 +56,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 w-full bg-background px-4 sm:px-6">
+      <main className="flex-1 w-full bg-background px-4 sm:px-6 pb-20">
         {children}
       </main>
 
+      <BusinessTicker />
       <ApiKeyModal open={showModal} onClose={closeModal} />
     </div>
   );
