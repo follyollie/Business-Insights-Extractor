@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useSearchLeads } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Stars from "@/components/stars";
 import { Link } from "wouter";
-import { Search, MapPin, Phone, Star, ChevronRight, Target, AlertCircle } from "lucide-react";
+import { Search, MapPin, Phone, AlertCircle, Target, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 
 export default function Leads() {
   const [query, setQuery] = useState("");
@@ -39,9 +39,11 @@ export default function Leads() {
     }
   };
 
-  const SortIndicator = ({ col }: { col: "reviewCount" | "rating" }) => {
-    if (sortBy !== col) return <span className="text-muted-foreground/30 ml-1">↕</span>;
-    return <span className="ml-1">{sortDir === "desc" ? "↓" : "↑"}</span>;
+  const SortIcon = ({ col }: { col: "reviewCount" | "rating" }) => {
+    if (sortBy !== col) return <ArrowUpDown className="h-3.5 w-3.5 ml-1 text-muted-foreground/50" />;
+    return sortDir === "desc"
+      ? <ArrowDown className="h-3.5 w-3.5 ml-1" />
+      : <ArrowUp className="h-3.5 w-3.5 ml-1" />;
   };
 
   return (
@@ -83,59 +85,38 @@ export default function Leads() {
 
           <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
             <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-            <span>Filters for businesses with 20+ Google reviews and no website listed. Results depend on Google Places data availability.</span>
+            <span>Filters for businesses with 20+ Google reviews and no website. Results depend on Google Places data availability.</span>
           </div>
         </CardContent>
       </Card>
 
       {searchLeads.isPending && (
-        <div className="flex flex-col gap-3">
-          {[1, 2, 3, 4].map((i) => (
-            <Card key={i}>
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex flex-col gap-2 flex-1">
-                    <Skeleton className="h-5 w-1/3" />
-                    <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-4 w-1/4" />
-                  </div>
-                  <Skeleton className="h-9 w-28 shrink-0" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="border border-border rounded-lg overflow-hidden">
+          <div className="bg-card/50 px-4 py-3 border-b border-border">
+            <Skeleton className="h-5 w-40" />
+          </div>
+          <div className="divide-y divide-border">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-center gap-4 px-4 py-4">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-8 w-28 ml-auto" />
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {searchLeads.isSuccess && (
         <>
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold" data-testid="text-leads-count">
+            <h2 className="text-base font-semibold text-muted-foreground" data-testid="text-leads-count">
               {sorted.length === 0
                 ? "No leads found"
                 : `${sorted.length} lead${sorted.length === 1 ? "" : "s"} found`}
             </h2>
-            {sorted.length > 0 && (
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">Sort by:</span>
-                <Button
-                  variant={sortBy === "reviewCount" ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => handleSortToggle("reviewCount")}
-                  data-testid="button-sort-reviews"
-                >
-                  Reviews <SortIndicator col="reviewCount" />
-                </Button>
-                <Button
-                  variant={sortBy === "rating" ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => handleSortToggle("rating")}
-                  data-testid="button-sort-rating"
-                >
-                  Rating <SortIndicator col="rating" />
-                </Button>
-              </div>
-            )}
           </div>
 
           {sorted.length === 0 ? (
@@ -149,69 +130,91 @@ export default function Leads() {
               </CardContent>
             </Card>
           ) : (
-            <div className="flex flex-col gap-3">
-              {sorted.map((lead, i) => (
-                <Card
-                  key={lead.placeId}
-                  className={`hover:border-primary/50 transition-colors ${i % 2 === 0 ? "bg-card" : "bg-card/60"}`}
-                  data-testid={`card-lead-${lead.placeId}`}
-                >
-                  <CardContent className="p-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <h3 className="font-semibold text-base" data-testid={`text-lead-name-${lead.placeId}`}>
-                            {lead.name}
-                          </h3>
-                          {lead.types.slice(0, 2).map((t) => (
-                            <Badge key={t} variant="outline" className="text-xs capitalize hidden sm:inline-flex">
-                              {t.replace(/_/g, " ")}
-                            </Badge>
-                          ))}
+            <div className="rounded-lg border border-border overflow-hidden">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-card/70 border-b border-border">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Business</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Address</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">Phone</th>
+                    <th className="px-4 py-3 font-medium text-muted-foreground">
+                      <button
+                        className="inline-flex items-center hover:text-foreground transition-colors"
+                        onClick={() => handleSortToggle("rating")}
+                        data-testid="button-sort-rating"
+                      >
+                        Rating <SortIcon col="rating" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3 font-medium text-muted-foreground">
+                      <button
+                        className="inline-flex items-center hover:text-foreground transition-colors"
+                        onClick={() => handleSortToggle("reviewCount")}
+                        data-testid="button-sort-reviews"
+                      >
+                        Reviews <SortIcon col="reviewCount" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3 font-medium text-muted-foreground text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {sorted.map((lead, i) => (
+                    <tr
+                      key={lead.placeId}
+                      className={`hover:bg-primary/5 transition-colors ${i % 2 === 0 ? "bg-background" : "bg-card/40"}`}
+                      data-testid={`row-lead-${lead.placeId}`}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="font-medium" data-testid={`text-lead-name-${lead.placeId}`}>
+                          {lead.name}
                         </div>
-
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5 shrink-0" />
-                            <span className="truncate max-w-[260px]">{lead.address}</span>
-                          </span>
-                          {lead.phone && (
-                            <span className="flex items-center gap-1">
-                              <Phone className="h-3.5 w-3.5 shrink-0" />
-                              {lead.phone}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-3 mt-2">
-                          {lead.rating != null && (
-                            <div className="flex items-center gap-1.5" data-testid={`text-lead-rating-${lead.placeId}`}>
-                              <Stars rating={lead.rating} />
-                              <span className="text-sm font-medium">{lead.rating}</span>
-                            </div>
-                          )}
-                          {lead.reviewCount != null && (
-                            <div className="flex items-center gap-1 text-sm text-muted-foreground" data-testid={`text-lead-reviews-${lead.placeId}`}>
-                              <Star className="h-3.5 w-3.5" />
-                              <span>{lead.reviewCount} reviews</span>
-                            </div>
-                          )}
-                          <Badge variant="outline" className="text-xs border-destructive/50 text-destructive">
-                            No website
+                        {lead.types.slice(0, 1).map((t) => (
+                          <Badge key={t} variant="outline" className="text-xs capitalize mt-1 hidden sm:inline-flex">
+                            {t.replace(/_/g, " ")}
                           </Badge>
-                        </div>
-                      </div>
-
-                      <Link href={`/details/${lead.placeId}`} data-testid={`button-lead-brief-${lead.placeId}`}>
-                        <Button variant="outline" size="sm" className="gap-2 shrink-0 whitespace-nowrap">
-                          Generate Brief
-                          <ChevronRight className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                        ))}
+                        <Badge variant="outline" className="text-xs border-destructive/50 text-destructive mt-1 ml-1">
+                          No website
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
+                        <span className="flex items-start gap-1">
+                          <MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                          <span className="max-w-[200px] truncate">{lead.address}</span>
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">
+                        {lead.phone ? (
+                          <span className="flex items-center gap-1">
+                            <Phone className="h-3.5 w-3.5 shrink-0" />
+                            {lead.phone}
+                          </span>
+                        ) : <span className="text-muted-foreground/40">—</span>}
+                      </td>
+                      <td className="px-4 py-3">
+                        {lead.rating != null ? (
+                          <div className="flex items-center gap-1.5" data-testid={`text-lead-rating-${lead.placeId}`}>
+                            <Stars rating={lead.rating} />
+                            <span className="font-medium">{lead.rating}</span>
+                          </div>
+                        ) : <span className="text-muted-foreground/40">—</span>}
+                      </td>
+                      <td className="px-4 py-3 text-center font-medium" data-testid={`text-lead-reviews-${lead.placeId}`}>
+                        {lead.reviewCount ?? "—"}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Link href={`/details/${lead.placeId}`} data-testid={`button-lead-brief-${lead.placeId}`}>
+                          <Button variant="outline" size="sm" className="gap-1.5 whitespace-nowrap">
+                            Generate Brief
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </>

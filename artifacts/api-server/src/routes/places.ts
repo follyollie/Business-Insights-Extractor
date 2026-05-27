@@ -158,11 +158,12 @@ router.get("/places/:placeId", async (req, res) => {
   }
 });
 
-router.get("/places/:placeId/download", async (req, res) => {
+router.get("/places/:placeId/download", async (req, res): Promise<void> => {
   try {
     const parsed = DownloadPlacePackageParams.safeParse(req.params);
     if (!parsed.success) {
-      return res.status(400).json({ error: "Invalid placeId" });
+      res.status(400).json({ error: "Invalid placeId" });
+      return;
     }
     const { placeId } = parsed.data;
 
@@ -174,7 +175,8 @@ router.get("/places/:placeId/download", async (req, res) => {
     const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=${fields}&key=${MAPS_KEY()}`;
     const data = await fetchJson(detailUrl);
     if (data.status !== "OK") {
-      return res.status(404).json({ error: "Place not found" });
+      res.status(404).json({ error: "Place not found" });
+      return;
     }
     const p = data.result;
 
@@ -230,6 +232,7 @@ router.get("/places/:placeId/download", async (req, res) => {
     }
 
     await archive.finalize();
+    return;
   } catch (err: any) {
     if (!res.headersSent) {
       res.status(500).json({ error: err.message });

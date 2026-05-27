@@ -18,7 +18,7 @@ export default function Details() {
   const { toast } = useToast();
 
   const { data: place, isLoading, error } = useGetPlaceDetails(placeId, {
-    query: { enabled: !!placeId },
+    query: { enabled: !!placeId, queryKey: [`/api/places/${placeId}`] },
   });
 
   const generateBrief = useGenerateBrief();
